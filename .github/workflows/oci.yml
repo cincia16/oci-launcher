@@ -16,7 +16,7 @@ jobs:
           echo "${{ secrets.OCI_KEY }}" > ~/.oci/key.pem
           chmod 600 ~/.oci/key.pem
           printf "[DEFAULT]\nuser=${{ secrets.OCI_USER }}\ntenancy=${{ secrets.OCI_TENANCY }}\nfingerprint=${{ secrets.OCI_FINGERPRINT }}\nregion=${{ secrets.OCI_REGION }}\nkey_file=$HOME/.oci/key.pem\n" > ~/.oci/config
-      - name: Lancia
+          - name: Lancia
         run: |
-          echo "${{ secrets.SSH_PUB }}" > key.pub
+          echo "${{ secrets.SSH_PUB }}" | tr '\n' ' ' | sed 's/  */ /g; s/ *$//' > key.pub
           bash launch.sh
