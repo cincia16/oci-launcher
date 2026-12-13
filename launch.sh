@@ -1,4 +1,3 @@
-
 #!/bin/bash
 COMP="ocid1.tenancy.oc1..aaaaaaaahdeqgnoemozyguz5xvy57ecaln7wspmwztq3rspoo7kmlxuscjrq"
 AD="PpAa:EU-TURIN-1-AD-1"
@@ -7,10 +6,10 @@ IMAGE="ocid1.image.oc1.eu-turin-1.aaaaaaaazset3oau6wgfoh4ox7j3phvr6cu2wlkjb4tidv
 
 N=$(oci compute instance list --compartment-id "$COMP" \
   --display-name mia-istanza \
-  --query "data[?\"lifecycle-state\"!='TERMINATED'] | length(@)" --raw-output)
-if [ "$N" -gt 0 ]; then echo "Istanza già creata"; exit 0; fi
+  --query "data[?\"lifecycle-state\"!='TERMINATED'] | length(@)" --raw-output 2>/dev/null)
+if [ "${N:-0}" -gt 0 ] 2>/dev/null; then echo "Istanza già creata"; exit 0; fi
 
-oci compute instance launch \
+OUT=$(oci compute instance launch \
   --compartment-id "$COMP" \
   --availability-domain "$AD" \
   --shape VM.Standard.A1.Flex \
@@ -19,4 +18,14 @@ oci compute instance launch \
   --image-id "$IMAGE" \
   --assign-public-ip true \
   --ssh-authorized-keys-file key.pub \
-  --display-name mia-istanza
+  --display-name mia-istanza \
+  --max-retries 0 2>&1)
+
+if echo "$OUT" | grep -q '"lifecycle-state"'; then
+  echo "ISTANZA CREATA"
+  exit 0
+fi
+
+echo "$OUT" | grep -E '"code"|"message"' || echo "$OUT" | tail -5
+echo "Riprovo al prossimo giro"
+exit 0
