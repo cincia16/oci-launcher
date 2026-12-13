@@ -1,11 +1,15 @@
 name: crea-istanza
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "17 */6 * * *"
   workflow_dispatch:
+concurrency:
+  group: oci
+  cancel-in-progress: false
 jobs:
   launch:
     runs-on: ubuntu-latest
+    timeout-minutes: 350
     env:
       SUPPRESS_LABEL_WARNING: "True"
       OCI_CLI_SUPPRESS_FILE_PERMISSIONS_WARNING: "True"
@@ -19,7 +23,12 @@ jobs:
           chmod 600 ~/.oci/key.pem
           printf "[DEFAULT]\nuser=${{ secrets.OCI_USER }}\ntenancy=${{ secrets.OCI_TENANCY }}\nfingerprint=${{ secrets.OCI_FINGERPRINT }}\nregion=${{ secrets.OCI_REGION }}\nkey_file=$HOME/.oci/key.pem\n" > ~/.oci/config
           chmod 600 ~/.oci/config
-      - name: Lancia
+      - name: Lancia in loop
         run: |
           echo "${{ secrets.SSH_PUB }}" | tr '\n' ' ' | sed 's/  */ /g; s/ *$//' > key.pub
-          bash launch.sh
+          for i in $(seq 1 250); do
+            echo "Tentativo $i"
+            bash launch.sh | tee out.txt
+            if grep -qE "ISTANZA CREATA|Istanza già creata" out.txt; then break; fi
+            sleep 60
+          done
