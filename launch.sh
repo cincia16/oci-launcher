@@ -1,3 +1,4 @@
+
 #!/bin/bash
 COMP="ocid1.tenancy.oc1..aaaaaaaahdeqgnoemozyguz5xvy57ecaln7wspmwztq3rspoo7kmlxuscjrq"
 AD="PpAa:EU-TURIN-1-AD-1"
@@ -13,7 +14,7 @@ oci compute instance launch \
   --compartment-id "$COMP" \
   --availability-domain "$AD" \
   --shape VM.Standard.A1.Flex \
-  --shape-config '{"ocpus":1,"memoryInGBs":6}' \
+  --shape-config '{"ocpus":2,"memoryInGBs":10}' \
   --subnet-id "$SUBNET" \
   --image-id "$IMAGE" \
   --assign-public-ip true \
