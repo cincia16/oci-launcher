@@ -30,5 +30,5 @@ jobs:
             echo "Tentativo $i"
             bash launch.sh | tee out.txt
             if grep -qE "ISTANZA CREATA|Istanza già creata" out.txt; then break; fi
-            sleep 60
+            sleep 100
           done
